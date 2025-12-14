@@ -1,109 +1,196 @@
-<a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
-</a>
+# 📸 InstaLite — Mini Instagram Clone
 
-<p align="center">
- The fastest way to build apps with Next.js and Supabase
-</p>
+A lightweight Instagram-style web app built with **Next.js** and **Supabase**.  
+Users can sign up, post photos, follow others, like and comment on posts, and view a personalized feed.
 
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#demo"><strong>Demo</strong></a> ·
-  <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
-  <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
-  <a href="#feedback-and-issues"><strong>Feedback and issues</strong></a>
-  <a href="#more-supabase-examples"><strong>More Examples</strong></a>
-</p>
-<br/>
+---
 
-## Features
+## 🚀 Tech Stack
 
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Proxy
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
+| Layer | Technology |
+|--------|-------------|
+| **Frontend** | Next.js (App Router), React, Tailwind CSS |
+| **Backend** | Next.js API Routes |
+| **Auth & Database** | Supabase |
+| **State Management** | React Hooks / Context API |
+| **Deployment** | Vercel |
 
-## Demo
+---
 
-You can view a fully working demo at [demo-nextjs-with-supabase.vercel.app](https://demo-nextjs-with-supabase.vercel.app/).
+## 🔑 Core Features
 
-## Deploy to Vercel
+### 👤 Authentication (via Supabase)
+- User signup / login using Supabase Auth.
+- Passwords securely handled by Supabase (no manual hashing).
+- Persistent sessions stored via JWT.
+- Auth context for protecting routes on the client side.
 
-Vercel deployment will guide you through creating a Supabase account and project.
+### 👥 Follow System
+- Follow / unfollow other users.
+- Followers and following counts visible on profile.
+- “Feed” page only shows posts from followed users.
 
-After installation of the Supabase integration, all relevant environment variables will be assigned to the project so the deployment is fully functioning.
+### 🖼️ Posts
+- Authenticated users can create posts with:
+  - **Image URL**
+  - **Caption**
+- Posts show username, caption, likes, and comments.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png)
+### ❤️ Likes
+- Users can like or unlike posts.
+- Real-time like count updates.
 
-The above will also clone the Starter kit to your GitHub, you can clone that locally and develop locally.
+### 💬 Comments
+- Users can comment on posts.
+- Each comment displays the commenter’s username and message.
 
-If you wish to just develop locally and not deploy to Vercel, [follow the steps below](#clone-and-run-locally).
+### 📰 Feed
+- Displays posts from users the logged-in user follows.
+- Sorted by newest first.
 
-## Clone and run locally
+---
 
-1. You'll first need a Supabase project which can be made [via the Supabase dashboard](https://database.new)
+## 🧱 Database Schema (Supabase Tables)
 
-2. Create a Next.js app using the Supabase Starter template npx command
+### `profiles`
+| Column | Type | Description |
+|---------|------|-------------|
+| id | uuid | Primary key (matches Supabase auth user id) |
+| username | text | Unique username |
+| avatar_url | text | Profile picture URL |
+| bio | text | Optional bio |
+| created_at | timestamp | Default: now() |
 
-   ```bash
-   npx create-next-app --example with-supabase with-supabase-app
-   ```
+### `posts`
+| Column | Type | Description |
+|---------|------|-------------|
+| id | uuid | Primary key |
+| user_id | uuid | References profiles(id) |
+| image_url | text | Image link |
+| caption | text | Post caption |
+| created_at | timestamp | Default: now() |
 
-   ```bash
-   yarn create next-app --example with-supabase with-supabase-app
-   ```
+### `follows`
+| Column | Type | Description |
+|---------|------|-------------|
+| follower_id | uuid | References profiles(id) |
+| following_id | uuid | References profiles(id) |
+| created_at | timestamp | Default: now() |
 
-   ```bash
-   pnpm create next-app --example with-supabase with-supabase-app
-   ```
+### `likes`
+| Column | Type | Description |
+|---------|------|-------------|
+| id | uuid | Primary key |
+| post_id | uuid | References posts(id) |
+| user_id | uuid | References profiles(id) |
+| created_at | timestamp | Default: now() |
 
-3. Use `cd` to change into the app's directory
+### `comments`
+| Column | Type | Description |
+|---------|------|-------------|
+| id | uuid | Primary key |
+| post_id | uuid | References posts(id) |
+| user_id | uuid | References profiles(id) |
+| content | text | Comment text |
+| created_at | timestamp | Default: now() |
 
-   ```bash
-   cd with-supabase-app
-   ```
+---
 
-4. Rename `.env.example` to `.env.local` and update the following:
+## 🧩 Folder Structure
 
-  ```env
-  NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=[INSERT SUPABASE PROJECT API PUBLISHABLE OR ANON KEY]
-  ```
-  > [!NOTE]
-  > This example uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which refers to Supabase's new **publishable** key format.
-  > Both legacy **anon** keys and new **publishable** keys can be used with this variable name during the transition period. Supabase's dashboard may show `NEXT_PUBLIC_SUPABASE_ANON_KEY`; its value can be used in this example.
-  > See the [full announcement](https://github.com/orgs/supabase/discussions/29260) for more information.
+```
+instalite/
+│
+├── app/
+│   ├── (auth)/              # login, signup pages
+│   ├── feed/                # home feed
+│   ├── profile/[id]/        # user profiles
+│   ├── post/[id]/           # post details
+│   ├── create/              # new post form
+│   └── layout.tsx           # global layout
+│
+├── lib/
+│   ├── supabaseClient.ts    # Supabase initialization
+│   └── authContext.tsx      # Auth provider
+│
+├── components/
+│   ├── PostCard.tsx
+│   ├── CommentBox.tsx
+│   ├── FollowButton.tsx
+│   ├── Navbar.tsx
+│   └── Loader.tsx
+│
+├── public/
+│   └── logo.svg
+│
+├── .env.local
+├── package.json
+└── README.md
+```
 
-  Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
+---
 
-5. You can now run the Next.js local development server:
+## ⚙️ Setup Instructions
 
-   ```bash
-   npm run dev
-   ```
+### 1. Clone the Repository
+```bash
+git clone https://github.com/<your-username>/instalite.git
+cd instalite
+```
 
-   The starter kit should now be running on [localhost:3000](http://localhost:3000/).
+### 2. Install Dependencies
+```bash
+npm install
+```
 
-6. This template comes with the default shadcn/ui style initialized. If you instead want other ui.shadcn styles, delete `components.json` and [re-install shadcn/ui](https://ui.shadcn.com/docs/installation/next)
+### 3. Create a Supabase Project
+- Go to [https://supabase.com](https://supabase.com)
+- Create a new project.
+- Copy your **API URL** and **anon key** from the Project Settings → API section.
 
-> Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
+### 4. Configure Environment Variables
+Create a `.env.local` file in the project root:
 
-## Feedback and issues
+```env
+NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+```
 
-Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).
+### 5. Initialize Supabase Tables
+Go to your Supabase SQL Editor and run the schema setup given above for:
+`profiles`, `posts`, `follows`, `likes`, `comments`.
 
-## More Supabase examples
+### 6. Run the App
+```bash
+npm run dev
+```
+App will start on [http://localhost:3000](http://localhost:3000)
 
-- [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
-- [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
-- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+---
+
+## 🧠 Notes
+
+- This project uses **Supabase Row Level Security (RLS)** for access control.
+- Add **Policies** in Supabase for each table to restrict read/write to authenticated users only.
+- Store tokens via `supabase.auth` in local storage.
+- You can deploy directly to **Vercel** with your `.env.local` secrets.
+
+---
+
+## 💡 Future Improvements
+- Image uploads (via Supabase Storage)
+- Infinite scroll feed
+- Notifications system
+- Dark mode
+
+---
+
+## 🧑‍💻 Author
+**Shraddha Thakur**  
+Full Stack Developer | Next.js • Supabase • Tailwind CSS  
+📧 [st892514@gmail.com]  
+
+---
+
+## 📄 License
+MIT License — free to use and modify.
